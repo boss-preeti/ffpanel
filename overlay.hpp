@@ -56,7 +56,8 @@ struct Overlay {
 
     void box(int x, int y, int bw, int bh, COLORREF c) {
         HBRUSH b = CreateSolidBrush(c);
-        FrameRect(memdc, &RECT{ x, y, x + bw, y + bh }, b);
+        RECT r{ x, y, x + bw, y + bh };
+        FrameRect(memdc, &r, b);
         DeleteObject(b);
     }
 
