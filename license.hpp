@@ -12,8 +12,16 @@
 
 #pragma comment(lib, "bcrypt.lib")
 
-// FILL: 64 bytes X||Y from keygen init (replace these 64 zeroes)
-static const uint8_t kPubKey[64] = 253,241,121,4,156,189,203,94,3,181,23,118,220,101,169,218,147,122,125,107,6,57,38,161,154,7,152,237,25,125,220,119,210,142,20,140,76,241,6,101,241,46,217,2,247,88,51,159,50,21,246,18,142,106,196,236,143,184,205,250,96,176,166,75
+static const uint8_t kPubKey[64] = {
+    253,241,121,4,156,189,203,94,
+    3,181,23,118,220,101,169,218,
+    147,122,125,107,6,57,38,161,
+    154,7,152,237,25,125,220,119,
+    210,142,20,140,76,241,6,101,
+    241,46,217,2,247,88,51,159,
+    50,21,246,18,142,106,196,236,
+    143,184,205,250,96,176,166,75
+};
 
 static std::vector<uint8_t> b64d(const std::string& s) {
     auto val = [](char c) -> int {
@@ -115,6 +123,8 @@ inline bool license_check() {
     std::string tok(sz, '\0'); DWORD got = 0;
     ReadFile(f, &tok[0], sz, &got, nullptr); CloseHandle(f);
     while (!tok.empty() && (tok.back()=='\n'||tok.back()=='\r'||tok.back()==' ')) tok.pop_back();
+
+    if (tok.rfind("LICENSE_KEY=", 0) == 0) tok.erase(0, 12);
 
     auto dot = tok.find('.');
     if (dot == std::string::npos) return false;
