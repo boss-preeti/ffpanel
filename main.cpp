@@ -48,13 +48,28 @@ static float g_jx = fr(-1.0f, 1.0f), g_jy = fr(-1.0f, 1.0f);
 static double g_last_aim = 0.0;
 
 int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR, int) {
-    if (!license_check()) {
-        MessageBoxW(nullptr,
-            L"License invalid or missing.\n"
-            L"Place license.txt next to ffpanel.exe.\n"
-            L"Get a key: https://discord.gg/MSpTXJffwm",
-            L"CJ & Uwc \u2122", MB_ICONERROR);
-        return 2;
+    {
+        std::string hw = compute_hwid();
+        wchar_t p[MAX_PATH]; GetModuleFileNameW(nullptr, p, MAX_PATH);
+        std::wstring dir = p; dir = dir.substr(0, dir.find_last_of(L"\\/"));
+        std::wstring hp = dir + L"\\HWID.txt";
+        HANDLE f = CreateFileW(hp.c_str(), GENERIC_WRITE, 0, nullptr,
+                               CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (f != INVALID_HANDLE_VALUE) {
+            DWORD wr = 0;
+            WriteFile(f, hw.c_str(), (DWORD)hw.size(), &wr, nullptr);
+            CloseHandle(f);
+        }
+        if (!license_check()) {
+            std::wstring msg = L"HWID:\n" +
+                std::wstring(hw.begin(), hw.end()) +
+                L"\n\nlicense.txt missing or invalid.\n"
+                L"Send this HWID to get a key.\n"
+                L"https://discord.gg/MSpTXJffwm\n\n"
+                L"(HWID.txt saved next to ffpanel.exe)";
+            MessageBoxW(nullptr, msg.c_str(), L"CJ & Uwc \u2122", MB_ICONINFORMATION);
+            return 2;
+        }
     }
 
     config_load();
