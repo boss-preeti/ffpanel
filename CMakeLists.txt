@@ -19,7 +19,12 @@ add_executable(ffpanel WIN32
     ${imgui_SOURCE_DIR}/backends/imgui_impl_win32.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_dx11.cpp)
 
-target_include_directories(ffpanel PRIVATE ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
-target_compile_options(ffpanel PRIVATE /W4 /permissive- $<$<CONFIG:Release>:/O2 /GL>)
-target_link_options(ffpanel PRIVATE $<$<CONFIG:Release>:/LTCG>)
-target_link_libraries(ffpanel PRIVATE user32 gdi32 dwmapi psapi bcrypt shell32 d3d11 dxgi)
+target_include_directories(ffpanel PRIVATE
+    ${imgui_SOURCE_DIR}
+    ${imgui_SOURCE_DIR}/backends)
+
+target_compile_options(ffpanel PRIVATE /W4 /permissive- /O2 /GL)
+target_link_options(ffpanel PRIVATE /LTCG)
+
+target_link_libraries(ffpanel PRIVATE
+    user32 gdi32 dwmapi psapi bcrypt shell32 d3d11 dxgi)
