@@ -14,7 +14,6 @@
 
 // FILL: 64 bytes X||Y from keygen init (replace these 64 zeroes)
 static const uint8_t kPubKey[64] = {
-static const uint8_t kPubKey[64] = {
     0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
     0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
     0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
