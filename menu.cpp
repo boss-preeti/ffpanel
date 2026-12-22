@@ -151,7 +151,8 @@ void menu_render() {
                                "no injection, no root. Safe by construction.");
             ImGui::Spacing();
             std::string hw = compute_hwid();
-            ImGui::Text("HWID: %.16s...", hw.c_str());
+            ImGui::Text("HWID:");
+            ImGui::TextWrapped("%s", hw.c_str());
             ImGui::Text("License: valid");
             ImGui::Spacing();
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.34f, 0.36f, 0.90f, 1.0f));
