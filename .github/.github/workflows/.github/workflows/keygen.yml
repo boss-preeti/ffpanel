@@ -1,0 +1,28 @@
+name: keygen
+on:
+  workflow_dispatch:
+    inputs:
+      mode:  { required: true, default: "make" }
+      hwid:  { required: false }
+      days:  { required: false, default: "30" }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install cryptography
+      - name: write privkey (skip for init)
+        if: ${{ github.event.inputs.mode == 'make' }}
+        env: { PRIVKEY: "${{ secrets.PRIVKEY_PEM }}" }
+        run: printf '%s' "$PRIVKEY" > privkey.pem
+      - name: init
+        if: ${{ github.event.inputs.mode == 'init' }}
+        run: python keygen.py init
+      - name: make
+        if: ${{ github.event.inputs.mode == 'make' }}
+        run: python keygen.py make "${{ github.event.inputs.hwid }}" "${{ github.event.inputs.days }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: keys, path: "privkey.pem" }
+        if: ${{ github.event.inputs.mode == 'init' }}
+      - if: always()
+        run: rm -f privkey.pem
