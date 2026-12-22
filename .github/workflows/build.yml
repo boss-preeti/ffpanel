@@ -1,0 +1,22 @@
+name: build ffpanel
+on:
+  push: { branches: [ main ] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  build:
+    if: "!startsWith(github.event.head_commit.message, 'build:')"
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release
+      - run: |
+          mkdir dist -Force
+          copy build\Release\ffpanel.exe dist\ffpanel.exe
+      - run: |
+          git config user.email "actions@github.com"
+          git config user.name "actions"
+          git add dist/ffpanel.exe
+          git commit -m "build: ffpanel.exe" || exit 0
+          git push
