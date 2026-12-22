@@ -1,0 +1,79 @@
+name: autofix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fix license.hpp and CMakeLists.txt
+        env:
+          PRIVKEY: ${{ secrets.PRIVKEY_PEM }}
+        run: |
+          pip install cryptography
+          python - <<'PY'
+          import re, os, pathlib
+
+          # --- 1. fix license.hpp ---
+          lh = pathlib.Path("license.hpp").read_text()
+
+          pub_bytes = None
+          if os.environ.get("PRIVKEY"):
+              from cryptography.hazmat.primitives import serialization
+              k = serialization.load_pem_private_key(
+                  os.environ["PRIVKEY"].encode(), password=None)
+              n = k.public_key().public_numbers()
+              raw = n.x.to_bytes(32, 'big') + n.y.to_bytes(32, 'big')
+              pub_bytes = list(raw)
+              print("PRIVKEY_PEM found — deriving real pubkey bytes")
+          else:
+              print("PRIVKEY_PEM not set — using zeros (build will pass, license won't verify)")
+
+          nums = pub_bytes if pub_bytes else [0] * 64
+
+          block = "static const uint8_t kPubKey[64] = {\n"
+          for i in range(0, 64, 8):
+              block += "    " + ",".join(str(n) for n in nums[i:i+8])
+              block += "," if i < 56 else ""
+              block += "\n"
+          block += "};"
+
+          pat = r"static const uint8_t kPubKey\[64\]\s*=\s*\{[^;]*\};"
+          if re.search(pat, lh, re.DOTALL):
+              lh = re.sub(pat, block, lh, flags=re.DOTALL)
+              pathlib.Path("license.hpp").write_text(lh)
+              print("license.hpp fixed")
+          else:
+              print("kPubKey block not found")
+
+          # --- 2. fix CMakeLists.txt ---
+          cm = pathlib.Path("CMakeLists.txt").read_text()
+
+          cm = re.sub(
+              r"target_compile_options\(ffpanel PRIVATE[^)]*\)",
+              "target_compile_options(ffpanel PRIVATE\n"
+              "    /W4 /permissive-\n"
+              "    $<$<CONFIG:Release>:/O2>\n"
+              "    $<$<CONFIG:Release>:/GL>)",
+              cm, flags=re.DOTALL)
+
+          cm = re.sub(
+              r"target_link_options\(ffpanel PRIVATE[^)]*\)",
+              "target_link_options(ffpanel PRIVATE\n"
+              "    $<$<CONFIG:Release>:/LTCG>)",
+              cm, flags=re.DOTALL)
+
+          pathlib.Path("CMakeLists.txt").write_text(cm)
+          print("CMakeLists.txt fixed")
+          PY
+
+      - name: Commit fixes
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "autofix"
+          git add license.hpp CMakeLists.txt
+          git commit -m "autofix: kPubKey + CMakeLists" || echo "no changes"
+          git push
